@@ -148,7 +148,13 @@ def trailing_stop(entry, current):
 
 @app.get("/")
 def root():
-    return FileResponse("dashboard.html")
+    """Serve the new Arabic, read-only risk dashboard by default."""
+    return FileResponse("dashboard_ar.html")
+
+@app.get("/dashboard-ar")
+def dashboard_ar():
+    """Explicit route for the Arabic read-only dashboard."""
+    return FileResponse("dashboard_ar.html")
 
 @app.get("/status")
 def status():
