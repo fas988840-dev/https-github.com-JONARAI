@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JONARAI — مركز ذكاء المخاطر</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--line:#243852;--muted:#9bb0c8;--text:#eef5ff;--cyan:#5bd6df;--amber:#ffc76b;--red:#ff7b85}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Tahoma,Arial,sans-serif}
+main{max-width:1180px;margin:auto;padding:22px}.top,.grid,.row{display:flex;gap:12px;flex-wrap:wrap}.top{align-items:center;justify-content:space-between}
+h1{margin:0;font-size:25px}h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--amber)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin-top:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.metric{background:#0b1728;border:1px solid var(--line);padding:14px;border-radius:12px}.metric b{display:block;margin-top:8px;font-size:18px}
+.guard{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.guard:last-child{border:0}
+.pending{color:var(--amber)}.blocked{color:var(--red)}.safe{color:var(--cyan)}
+.notice{border-right:3px solid var(--amber);padding:10px 13px;background:#182438;border-radius:8px;line-height:1.8}
+footer{padding:20px 0;color:var(--muted);font-size:12px}
+</style></head>
+<body><main>
+<header class="top"><div><h1>JONARAI</h1><div class="muted">مركز ذكاء المخاطر والتحكم بالاستراتيجيات</div></div><span class="pill">قراءة فقط · تحليل ومحاكاة</span></header>
+<section class="panel"><h2>حالة المنظومة</h2><div class="grid">
+<div class="metric"><span class="muted">حالة القرار</span><b class="blocked">NO TRADE</b></div>
+<div class="metric"><span class="muted">سلامة البيانات</span><b class="pending">غير متحقق</b></div>
+<div class="metric"><span class="muted">Risk Governor</span><b class="pending">بانتظار البيانات</b></div>
+<div class="metric"><span class="muted">وضع التشغيل</span><b class="safe">ANALYSIS ONLY</b></div>
+</div></section>
+<section class="panel"><h2>مركز التحكم — حراس الاستراتيجيات الثمانية</h2>
+<div class="guard"><span>01 · حماية الاختراق Breakout Guard</span><b class="pending">بانتظار التقييم</b></div>
+<div class="guard"><span>02 · حماية التقلب Volatility Guard</span><b class="pending">بانتظار التقييم</b></div>
+<div class="guard"><span>03 · حماية Gamma Gamma Guard</span><b class="pending">بانتظار التقييم</b></div>
+<div class="guard"><span>04 · حماية الانعكاس Exhaustion Guard</span><b class="pending">بانتظار التقييم</b></div>
+<div class="guard"><span>05 · حماية VWAP VWAP Guard</span><b class="pending">بانتظار التقييم</b></div>
+<div class="guard"><span>06 · جدار تعارض الإشارات Confluence Guard</span><b class="pending">بانتظار التقييم</b></div>
+<div class="guard"><span>07 · حماية الافتتاح Opening Guard</span><b class="pending">بانتظار التقييم</b></div>
+<div class="guard"><span>08 · حماية Theta Theta Guard</span><b class="pending">بانتظار التقييم</b></div>
+</section>
+<section class="panel"><h2>المحرك الموحد للوقف والأرباح</h2><div class="grid">
+<div class="metric">الوقف الأولي<b>Initial Stop</b></div><div class="metric">الوقف الهيكلي<b>Structural Stop</b></div>
+<div class="metric">الوقف المتحرك<b>Dynamic Trail</b></div><div class="metric">الخروج الطارئ<b>Emergency Exit</b></div>
+<div class="metric">حماية الربح<b>Profit Lock</b></div><div class="metric">مراقبة التراجع<b>Giveback Monitor</b></div>
+</div><p class="muted">يُحفظ مرجع إبطال SPX منفصلاً عن مستوى مخاطر عقد SPXW. لا يتم توسيع الوقف.</p></section>
+<section class="panel"><h2>Risk Governor — صلاحية الرفض النهائية</h2><div class="notice">بيانات ناقصة أو متأخرة، سبريد غير مقبول، سيولة غير متحققة، غياب مستوى إبطال، أو تعارض جوهري = NO TRADE. حد 50 دولاراً قيد اختبار محاكاة وليس ضماناً للخسارة الفعلية.</div></section>
+<section class="panel"><h2>مقاييس الاختبار</h2><div class="grid">
+<div class="metric">Maximum Drawdown<b>—</b></div><div class="metric">Average Loss<b>—</b></div>
+<div class="metric">Profit Giveback<b>—</b></div><div class="metric">Stop Efficiency<b>—</b></div>
+<div class="metric">Slippage<b>—</b></div><div class="metric">False Exit Rate<b>—</b></div>
+<div class="metric">Missed Opportunity<b>—</b></div><div class="metric">Net Expectancy<b>—</b></div>
+</div></section>
+<footer>واجهة عربية ثابتة للعرض فقط. لا تتصل بوسيط، ولا تعرض أسعاراً حية، ولا تنشئ أوامر. تُعرض المؤشرات كغير متحققة إلى حين ربط مصدر موثوق واختباره.</footer>
+</main></body></html>
