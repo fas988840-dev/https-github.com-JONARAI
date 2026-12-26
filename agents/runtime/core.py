@@ -143,3 +143,92 @@ def cross_feed_consistency(
         "CROSS_FEED_CONSISTENCY", "PASS" if not issues else "BLOCKED", issues,
         compared_field_count=comparisons,
     )
+
+
+def spx_quote_monitor(quote: dict[str, Any]) -> dict[str, Any]:
+    """Validate a supplied SPX quote snapshot; does not fetch or infer prices."""
+    issues: list[str] = []
+    required = ("source_id", "observed_at", "bid", "ask", "last")
+    missing = [key for key in required if key not in quote or quote.get(key) is None]
+    if missing:
+        issues.extend(f"MISSING_FIELD:{key}" for key in missing)
+    if not isinstance(quote.get("source_id"), str) or not quote.get("source_id", "").strip():
+        issues.append("INVALID_SOURCE_ID")
+    if _parse_aware_timestamp(quote.get("observed_at")) is None:
+        issues.append("INVALID_OR_MISSING_TIMESTAMP")
+    numeric: dict[str, float] = {}
+    for key in ("bid", "ask", "last"):
+        value = quote.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(float(value)):
+            issues.append(f"INVALID_NUMERIC_FIELD:{key}")
+        else:
+            numeric[key] = float(value)
+            if numeric[key] < 0:
+                issues.append(f"NEGATIVE_VALUE:{key}")
+    if "bid" in numeric and "ask" in numeric and numeric["bid"] > numeric["ask"]:
+        issues.append("CROSSED_MARKET")
+    return _result(
+        "SPX_QUOTE_MONITOR", "PASS" if not issues else "BLOCKED", issues,
+        source_id=quote.get("source_id") if isinstance(quote.get("source_id"), str) else None,
+        observed_at=quote.get("observed_at"),
+        quote_fields_present=sorted(k for k in ("bid", "ask", "last") if k in numeric),
+    )
+
+
+def spx_session_context(session: dict[str, Any]) -> dict[str, Any]:
+    """Validate externally supplied session metadata; never infer market hours."""
+    issues: list[str] = []
+    allowed = {"PREMARKET", "REGULAR", "POSTMARKET", "CLOSED", "UNKNOWN"}
+    label = session.get("session_label")
+    if label not in allowed:
+        issues.append("INVALID_SESSION_LABEL")
+    if not isinstance(session.get("calendar_source"), str) or not session.get("calendar_source", "").strip():
+        issues.append("MISSING_CALENDAR_SOURCE")
+    if _parse_aware_timestamp(session.get("observed_at")) is None:
+        issues.append("INVALID_OR_MISSING_TIMESTAMP")
+    if session.get("calendar_verified") is not True:
+        issues.append("CALENDAR_NOT_VERIFIED")
+    return _result(
+        "SPX_SESSION_CONTEXT", "PASS" if not issues else "BLOCKED", issues,
+        session_label=label if label in allowed else "UNKNOWN",
+        calendar_source=session.get("calendar_source"),
+        observed_at=session.get("observed_at"),
+    )
+
+
+def spx_levels_observer(
+    current_value: Any, levels: Iterable[dict[str, Any]]
+) -> dict[str, Any]:
+    """Report distances to supplied, evidenced SPX reference levels; no signals."""
+    issues: list[str] = []
+    if isinstance(current_value, bool) or not isinstance(current_value, (int, float)) or not isfinite(float(current_value)):
+        return _result("SPX_LEVELS_OBSERVER", "BLOCKED", ["INVALID_CURRENT_VALUE"], levels=[])
+    reported: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in levels:
+        if not isinstance(item, dict):
+            issues.append("INVALID_LEVEL_RECORD")
+            continue
+        level_id, source_id, evidence_id, value = (
+            item.get("level_id"), item.get("source_id"), item.get("evidence_id"), item.get("value")
+        )
+        if not isinstance(level_id, str) or not level_id.strip() or level_id in seen:
+            issues.append("MISSING_OR_DUPLICATE_LEVEL_ID")
+            continue
+        seen.add(level_id)
+        if not isinstance(source_id, str) or not source_id.strip() or not evidence_id:
+            issues.append(f"UNPROVEN_LEVEL:{level_id}")
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(float(value)):
+            issues.append(f"INVALID_LEVEL_VALUE:{level_id}")
+            continue
+        reported.append({
+            "level_id": level_id,
+            "value": float(value),
+            "source_id": source_id,
+            "distance_points": abs(float(current_value) - float(value)),
+        })
+    return _result(
+        "SPX_LEVELS_OBSERVER", "PASS" if not issues else "BLOCKED", issues,
+        current_value=float(current_value), levels=reported,
+    )
