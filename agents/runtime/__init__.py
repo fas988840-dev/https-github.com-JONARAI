@@ -5,6 +5,9 @@ from .core import (
     cross_feed_consistency,
     freshness_monitor,
     source_registry,
+    spx_quote_monitor,
+    spx_session_context,
+    spx_levels_observer,
 )
 
 __all__ = [
@@ -12,4 +15,7 @@ __all__ = [
     "source_registry",
     "freshness_monitor",
     "cross_feed_consistency",
+    "spx_quote_monitor",
+    "spx_session_context",
+    "spx_levels_observer",
 ]
