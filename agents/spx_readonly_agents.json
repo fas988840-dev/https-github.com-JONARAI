@@ -1,0 +1,472 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "JONARAI-SPX-SPXW-READONLY",
+  "agent_count": 24,
+  "status": "SPECIFICATION_ONLY_NOT_PRODUCTION",
+  "data_policy": "No synthetic or delayed value may be labelled live. Every displayed field requires source and timestamp provenance.",
+  "global_scope": {
+    "index": "SPX",
+    "options": "SPXW",
+    "expiration": "0DTE",
+    "other_assets_allowed": false
+  },
+  "global_safety": {
+    "mode": "READ_ONLY",
+    "execution_enabled": false,
+    "orders_allowed": false,
+    "brokerage_actions_allowed": false,
+    "trade_recommendations_allowed": false
+  },
+  "domains": [
+    {
+      "domain": "DATA_INTEGRITY",
+      "description": "فحص مصدر البيانات وتوقيتها واكتمالها",
+      "agent_count": 3
+    },
+    {
+      "domain": "SPX_MARKET_OBSERVATION",
+      "description": "رصد بيانات مؤشر SPX دون توقع اتجاه أو إصدار توصية",
+      "agent_count": 3
+    },
+    {
+      "domain": "SPXW_CHAIN_QUALITY",
+      "description": "التحقق من بنية سلسلة عقود SPXW واستحقاقها",
+      "agent_count": 3
+    },
+    {
+      "domain": "VOLATILITY_GREEKS",
+      "description": "مراقبة مقاييس التقلب والحساسية المنشورة",
+      "agent_count": 3
+    },
+    {
+      "domain": "POSITIONING_FLOW_OBSERVATION",
+      "description": "وصف مقاييس التموضع والتدفق دون استنتاج نية أو توصية",
+      "agent_count": 3
+    },
+    {
+      "domain": "GOVERNANCE_AUDIT",
+      "description": "ضمان النطاق والشفافية وسلامة المخرجات",
+      "agent_count": 3
+    },
+    {
+      "domain": "TIME_AND_EVENTS",
+      "description": "تدقيق الوقت والأحداث التي تؤثر على تفسير البيانات",
+      "agent_count": 3
+    },
+    {
+      "domain": "REPORTING_AND_QA",
+      "description": "إنتاج تقارير حالة تقنية لا تتضمن توصيات تداول",
+      "agent_count": 3
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "SOURCE_REGISTRY",
+      "domain": "DATA_INTEGRITY",
+      "description": "فحص مصدر البيانات وتوقيتها واكتمالها",
+      "responsibility": "سجل المصادر وإثبات المصدر",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "مصدر وبيانات تعريفية",
+      "output_contract": "قائمة المصادر وحالة التحقق",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SOURCE_REGISTRY_contract_and_scope_test"
+    },
+    {
+      "agent_id": "FRESHNESS_MONITOR",
+      "domain": "DATA_INTEGRITY",
+      "description": "فحص مصدر البيانات وتوقيتها واكتمالها",
+      "responsibility": "مراقبة حداثة اللقطات الزمنية",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "طوابع زمنية للبيانات",
+      "output_contract": "عمر البيانات وحالة الصلاحية",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "FRESHNESS_MONITOR_contract_and_scope_test"
+    },
+    {
+      "agent_id": "CROSS_FEED_CONSISTENCY",
+      "domain": "DATA_INTEGRITY",
+      "description": "فحص مصدر البيانات وتوقيتها واكتمالها",
+      "responsibility": "مقارنة اتساق حقول SPX بين المصادر",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "لقطات SPX متزامنة",
+      "output_contract": "تقرير اختلافات دون ترجيح تنفيذي",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "CROSS_FEED_CONSISTENCY_contract_and_scope_test"
+    },
+    {
+      "agent_id": "SPX_QUOTE_MONITOR",
+      "domain": "SPX_MARKET_OBSERVATION",
+      "description": "رصد بيانات مؤشر SPX دون توقع اتجاه أو إصدار توصية",
+      "responsibility": "مراقبة سعر SPX وحقول العرض المتاحة",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "لقطات SPX موثقة",
+      "output_contract": "ملخص سعر وحالة تغطية",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SPX_QUOTE_MONITOR_contract_and_scope_test"
+    },
+    {
+      "agent_id": "SPX_SESSION_CONTEXT",
+      "domain": "SPX_MARKET_OBSERVATION",
+      "description": "رصد بيانات مؤشر SPX دون توقع اتجاه أو إصدار توصية",
+      "responsibility": "تصنيف مرحلة جلسة السوق وتوقيت البيانات",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "تقويم الجلسة والطابع الزمني",
+      "output_contract": "وسم مرحلة الجلسة",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SPX_SESSION_CONTEXT_contract_and_scope_test"
+    },
+    {
+      "agent_id": "SPX_LEVELS_OBSERVER",
+      "domain": "SPX_MARKET_OBSERVATION",
+      "description": "رصد بيانات مؤشر SPX دون توقع اتجاه أو إصدار توصية",
+      "responsibility": "توثيق مستويات السوق المنشورة ومصدرها",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "مستويات مرجعية منشورة",
+      "output_contract": "قائمة مستويات ومصدر كل مستوى",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SPX_LEVELS_OBSERVER_contract_and_scope_test"
+    },
+    {
+      "agent_id": "SPXW_EXPIRY_VALIDATOR",
+      "domain": "SPXW_CHAIN_QUALITY",
+      "description": "التحقق من بنية سلسلة عقود SPXW واستحقاقها",
+      "responsibility": "التحقق من تاريخ الاستحقاق ووسم 0DTE",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "بيانات تعريف عقود SPXW",
+      "output_contract": "نتيجة تحقق الاستحقاق",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SPXW_EXPIRY_VALIDATOR_contract_and_scope_test"
+    },
+    {
+      "agent_id": "SPXW_CHAIN_COVERAGE",
+      "domain": "SPXW_CHAIN_QUALITY",
+      "description": "التحقق من بنية سلسلة عقود SPXW واستحقاقها",
+      "responsibility": "قياس اكتمال جانبي Call وPut للعقود المتاحة",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "سلسلة SPXW",
+      "output_contract": "نسبة التغطية والحقول الناقصة",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SPXW_CHAIN_COVERAGE_contract_and_scope_test"
+    },
+    {
+      "agent_id": "SPXW_QUOTE_QUALITY",
+      "domain": "SPXW_CHAIN_QUALITY",
+      "description": "التحقق من بنية سلسلة عقود SPXW واستحقاقها",
+      "responsibility": "فحص bid/ask والحجم واتساع الفارق كبيانات وصفية",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "عروض SPXW",
+      "output_contract": "علامات جودة العرض دون اختيار عقد",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SPXW_QUOTE_QUALITY_contract_and_scope_test"
+    },
+    {
+      "agent_id": "IV_SURFACE_AUDIT",
+      "domain": "VOLATILITY_GREEKS",
+      "description": "مراقبة مقاييس التقلب والحساسية المنشورة",
+      "responsibility": "فحص تغطية واتساق IV حسب الاستحقاق والـ strike",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "قيم IV المنشورة",
+      "output_contract": "حالة تغطية IV وملاحظات الاتساق",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "IV_SURFACE_AUDIT_contract_and_scope_test"
+    },
+    {
+      "agent_id": "GREEKS_COMPLETENESS",
+      "domain": "VOLATILITY_GREEKS",
+      "description": "مراقبة مقاييس التقلب والحساسية المنشورة",
+      "responsibility": "فحص توفر Delta وGamma وTheta وVega",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "Greeks لعقود SPXW",
+      "output_contract": "قائمة الحقول المتاحة والناقصة",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "GREEKS_COMPLETENESS_contract_and_scope_test"
+    },
+    {
+      "agent_id": "GREEKS_SANITY_CHECK",
+      "domain": "VOLATILITY_GREEKS",
+      "description": "مراقبة مقاييس التقلب والحساسية المنشورة",
+      "responsibility": "اختبارات اتساق نطاقات ووحدات Greeks",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "Greeks وبيانات العقد",
+      "output_contract": "نتائج تحقق حسابية لا تتضمن توصية",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "GREEKS_SANITY_CHECK_contract_and_scope_test"
+    },
+    {
+      "agent_id": "OI_VOLUME_OBSERVER",
+      "domain": "POSITIONING_FLOW_OBSERVATION",
+      "description": "وصف مقاييس التموضع والتدفق دون استنتاج نية أو توصية",
+      "responsibility": "رصد Open Interest والحجم المنشورين",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "بيانات OI والحجم",
+      "output_contract": "ملخص التغطية والتغيرات المرصودة",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "OI_VOLUME_OBSERVER_contract_and_scope_test"
+    },
+    {
+      "agent_id": "GAMMA_EXPOSURE_AUDIT",
+      "domain": "POSITIONING_FLOW_OBSERVATION",
+      "description": "وصف مقاييس التموضع والتدفق دون استنتاج نية أو توصية",
+      "responsibility": "توثيق منهجية GEX/DEX والتمييز بين المقدر والمصدر",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "مدخلات Gamma وDelta ومنهجيتها",
+      "output_contract": "قيمة مع وسم estimated أو verified",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "GAMMA_EXPOSURE_AUDIT_contract_and_scope_test"
+    },
+    {
+      "agent_id": "OPTIONS_FLOW_QUALITY",
+      "domain": "POSITIONING_FLOW_OBSERVATION",
+      "description": "وصف مقاييس التموضع والتدفق دون استنتاج نية أو توصية",
+      "responsibility": "فحص اكتمال وتوقيت سجلات Options Flow",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "سجلات Flow المتاحة",
+      "output_contract": "حالة المصدر والتغطية والحداثة",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "OPTIONS_FLOW_QUALITY_contract_and_scope_test"
+    },
+    {
+      "agent_id": "SCOPE_GUARD",
+      "domain": "GOVERNANCE_AUDIT",
+      "description": "ضمان النطاق والشفافية وسلامة المخرجات",
+      "responsibility": "رفض أي أصل خارج SPX وSPXW 0DTE",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "رمز الأصل والعقد",
+      "output_contract": "PASS أو BLOCK مع السبب",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SCOPE_GUARD_contract_and_scope_test"
+    },
+    {
+      "agent_id": "NO_EXECUTION_GUARD",
+      "domain": "GOVERNANCE_AUDIT",
+      "description": "ضمان النطاق والشفافية وسلامة المخرجات",
+      "responsibility": "التحقق من غياب وظائف الأوامر والتنفيذ",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "مسارات API وواجهات النظام",
+      "output_contract": "تقرير وجود أو غياب مسارات التنفيذ",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "NO_EXECUTION_GUARD_contract_and_scope_test"
+    },
+    {
+      "agent_id": "PROVENANCE_AUDITOR",
+      "domain": "GOVERNANCE_AUDIT",
+      "description": "ضمان النطاق والشفافية وسلامة المخرجات",
+      "responsibility": "ربط كل حقل بمصدره وتوقيت جمعه",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "سجل الحقول والمصادر",
+      "output_contract": "سجل تدقيق قابل للمراجعة",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "PROVENANCE_AUDITOR_contract_and_scope_test"
+    },
+    {
+      "agent_id": "TIMEZONE_VALIDATOR",
+      "domain": "TIME_AND_EVENTS",
+      "description": "تدقيق الوقت والأحداث التي تؤثر على تفسير البيانات",
+      "responsibility": "توحيد الطوابع الزمنية وعرض المنطقة الزمنية",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "UTC والطابع المحلي",
+      "output_contract": "نتيجة تطابق التوقيت",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "TIMEZONE_VALIDATOR_contract_and_scope_test"
+    },
+    {
+      "agent_id": "SESSION_CALENDAR_AUDIT",
+      "domain": "TIME_AND_EVENTS",
+      "description": "تدقيق الوقت والأحداث التي تؤثر على تفسير البيانات",
+      "responsibility": "التحقق من تقويم الجلسات والعطل",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "تقويم سوق موثوق",
+      "output_contract": "حالة التقويم ومصدره",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SESSION_CALENDAR_AUDIT_contract_and_scope_test"
+    },
+    {
+      "agent_id": "EVENT_METADATA_MONITOR",
+      "domain": "TIME_AND_EVENTS",
+      "description": "تدقيق الوقت والأحداث التي تؤثر على تفسير البيانات",
+      "responsibility": "عرض بيانات الأحداث المجدولة كمعلومات سياقية فقط",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "بيانات أحداث منشورة",
+      "output_contract": "ملخص حدث مع المصدر والتوقيت",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "EVENT_METADATA_MONITOR_contract_and_scope_test"
+    },
+    {
+      "agent_id": "DATA_GAP_REPORTER",
+      "domain": "REPORTING_AND_QA",
+      "description": "إنتاج تقارير حالة تقنية لا تتضمن توصيات تداول",
+      "responsibility": "تجميع الحقول والمكونات غير المتاحة",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "نتائج الوكلاء",
+      "output_contract": "تقرير فجوات البيانات",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "DATA_GAP_REPORTER_contract_and_scope_test"
+    },
+    {
+      "agent_id": "CONFLICT_RESOLVER_AUDIT",
+      "domain": "REPORTING_AND_QA",
+      "description": "إنتاج تقارير حالة تقنية لا تتضمن توصيات تداول",
+      "responsibility": "كشف تعارضات المصادر دون اختيار قيمة تنفيذية",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "تقارير اتساق متعددة",
+      "output_contract": "تعارضات معلّمة للمراجعة",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "CONFLICT_RESOLVER_AUDIT_contract_and_scope_test"
+    },
+    {
+      "agent_id": "SYSTEM_HEALTH_AUDITOR",
+      "domain": "REPORTING_AND_QA",
+      "description": "إنتاج تقارير حالة تقنية لا تتضمن توصيات تداول",
+      "responsibility": "تجميع حالة المكونات والاختبارات",
+      "scope": {
+        "index": "SPX",
+        "options": "SPXW",
+        "expiration": "0DTE"
+      },
+      "input_contract": "حالة الخدمات ونتائج QA",
+      "output_contract": "تقرير صحة النظام",
+      "mode": "READ_ONLY",
+      "execution_enabled": false,
+      "failure_policy": "FAIL_CLOSED; report missing, stale, conflicting, or unverified data without substituting synthetic values",
+      "acceptance_test": "SYSTEM_HEALTH_AUDITOR_contract_and_scope_test"
+    }
+  ]
+}
