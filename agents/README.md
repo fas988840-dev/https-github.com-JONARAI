@@ -4,9 +4,9 @@
 The catalog defines 24 agent contracts. Three deterministic data-quality agents now have an initial read-only implementation:
 - `SOURCE_REGISTRY`
 - `FRESHNESS_MONITOR`
-- `CROSS_FEED_CONSISTENCY`
+- `CROSS_FEED_CONSISTENCY`\n- `SPX_QUOTE_MONITOR`\n- `SPX_SESSION_CONTEXT`\n- `SPX_LEVELS_OBSERVER`
 
-The remaining 21 agents are specification-only. No agent is a trading system, and no market-data provider is connected by this runtime.
+The remaining 18 agents are specification-only. No agent is a trading system, and no market-data provider is connected by this runtime.
 
 ## Strict scope
 - Index: SPX only.
@@ -16,10 +16,10 @@ The remaining 21 agents are specification-only. No agent is a trading system, an
 - Missing, stale, conflicting, or unverified data must fail closed. Synthetic or delayed values must never be labelled live.
 
 ## Runtime behavior
-The first three agents are pure deterministic functions. They do not make network calls, connect to brokers, persist credentials, or initiate actions. They accept supplied metadata/observations and return structured PASS/BLOCKED diagnostics.
+The six implemented agents are pure deterministic functions. They do not make network calls, connect to brokers, persist credentials, or initiate actions. They accept supplied metadata/observations and return structured PASS/BLOCKED diagnostics.
 - Source registry requires exact scope, verification marker, evidence identifier, and timezone-aware verification timestamp.
 - Freshness monitor requires timezone-aware ISO timestamps and an explicit evaluation time.
-- Cross-feed consistency compares same-field values across distinct source IDs and uses explicit numeric tolerances.
+- Cross-feed consistency compares same-field values across distinct source IDs and uses explicit numeric tolerances.\n- SPX quote monitor validates supplied bid/ask/last fields and rejects crossed or invalid values; it does not fetch quotes.\n- Session context validates an externally supplied, verified calendar label and timestamp; it never infers market hours.\n- Levels observer reports distances to externally supplied, evidenced SPX reference levels; it does not create signals or recommendations.
 
 The API endpoint `/agents/status` reports implementation maturity separately from provider connectivity. It must not be interpreted as proof of live data.
 
