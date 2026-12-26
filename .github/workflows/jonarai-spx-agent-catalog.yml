@@ -15,5 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Validate SPX read-only agent contracts
-        run: python -m unittest discover -s tests -p 'test_spx_agent_catalog.py' -v
+      - name: Install API test dependency
+        run: python -m pip install fastapi
+      - name: Validate all SPX read-only contracts and runtime checks
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
