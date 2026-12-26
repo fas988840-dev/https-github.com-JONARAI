@@ -1,6 +1,6 @@
 import unittest
 
-from agents.runtime import AGENT_RUNTIME_STATUS, cross_feed_consistency, freshness_monitor, source_registry
+from agents.runtime import (AGENT_RUNTIME_STATUS, cross_feed_consistency, freshness_monitor, source_registry, spx_quote_monitor, spx_session_context, spx_levels_observer)
 
 
 class SPXReadOnlyRuntimeTests(unittest.TestCase):
@@ -44,7 +44,7 @@ class SPXReadOnlyRuntimeTests(unittest.TestCase):
         self.assertEqual(cross_feed_consistency(aligned, {"spx_level": 0.5})["status"], "PASS")
         self.assertEqual(cross_feed_consistency(conflict, {"spx_level": 0.5})["status"], "BLOCKED")
 
-    def test_every_result_remains_read_only(self):
+    def test_spx_quote_monitor_validates_fields_and_market_order(self):\n        valid = {"source_id":"feed","observed_at":"2026-12-26T10:00:00Z","bid":6000,"ask":6001,"last":6000.5}\n        self.assertEqual(spx_quote_monitor(valid)["status"], "PASS")\n        self.assertEqual(spx_quote_monitor(dict(valid, bid=6002))["status"], "BLOCKED")\n        self.assertEqual(spx_quote_monitor(dict(valid, last=float("nan")))["status"], "BLOCKED")\n\n    def test_session_context_requires_verified_external_calendar(self):\n        session = {"session_label":"REGULAR","calendar_source":"calendar-v1","observed_at":"2026-12-26T10:00:00Z","calendar_verified":True}\n        self.assertEqual(spx_session_context(session)["status"], "PASS")\n        self.assertEqual(spx_session_context(dict(session, calendar_verified=False))["status"], "BLOCKED")\n        self.assertEqual(spx_session_context(dict(session, session_label="OPEN_NOW"))["status"], "BLOCKED")\n\n    def test_levels_observer_reports_distance_without_signals(self):\n        levels = [{"level_id":"R1","value":6010,"source_id":"feed","evidence_id":"ref-1"}]\n        result = spx_levels_observer(6000, levels)\n        self.assertEqual(result["status"], "PASS")\n        self.assertEqual(result["levels"][0]["distance_points"], 10)\n        self.assertNotIn("signal", result)\n        self.assertEqual(spx_levels_observer(6000, [dict(levels[0], evidence_id="")])["status"], "BLOCKED")\n\n    def test_every_result_remains_read_only(self):
         results = [
             source_registry([]),
             freshness_monitor([], "2026-12-26T10:00:00Z"),
