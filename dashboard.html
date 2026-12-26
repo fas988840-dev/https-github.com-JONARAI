@@ -3,51 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JONARAI</title>
+<title>JONARAI — SPX Read Only</title>
 <style>
-body { font-family: Tahoma, Arial; background:#0b1220; color:#e8eefc; padding:16px; margin:0; }
-.card { background:#121a2b; border:1px solid #24324d; border-radius:12px; padding:14px; margin:10px 0; }
-button { padding:12px 18px; border:0; border-radius:8px; margin:4px; cursor:pointer; font-size:15px; }
-.run { background:#2f6fed; color:white; }
-.resume { background:#18a958; color:white; }
-.ok { color:#3dde9d; } .bad { color:#ff6b6b; }
+:root { color-scheme: dark; }
+body { font-family: Tahoma, Arial, sans-serif; background:#0b1220; color:#e8eefc; padding:16px; margin:0; }
+main { max-width:900px; margin:0 auto; }
+.card { background:#121a2b; border:1px solid #24324d; border-radius:12px; padding:16px; margin:12px 0; }
+.muted { color:#aab7cf; }
+.warn { color:#ffd166; font-weight:700; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+.item { background:#0d1729; border-radius:8px; padding:12px; }
+.value { display:block; margin-top:8px; font-weight:700; }
+h1 { font-size:1.4rem; }
 </style>
 </head>
 <body>
-<h2>JONARAI — Paper + Trailing Stop</h2>
-<div class="card">
-  <button class="run" onclick="run()">تشغيل دورة</button>
-  <button class="resume" onclick="resume()">إعادة تفعيل التداول</button>
-</div>
-<div class="card">
-  <div>حالة التداول: <span id="paused">-</span></div>
-  <div>صفقة مفتوحة: <span id="pos">-</span></div>
-  <div>آخر نتيجة: <span id="last">-</span></div>
-</div>
-<div class="card" id="tradeBox">لا توجد صفقة مفتوحة</div>
-<div class="card"><pre id="log">-</pre></div>
+<main>
+<h1>JONARAI — SPX / SPXW 0DTE</h1>
+<p class="muted">لوحة معلومات للقراءة فقط — لا تنفذ صفقات أو أوامر.</p>
+<section class="card">
+  <div>حالة النظام: <span id="system" class="warn">جارٍ الفحص</span></div>
+  <div>مصدر البيانات: <span id="feed">غير متصل</span></div>
+  <div>التنفيذ: <span id="execution">معطّل</span></div>
+</section>
+<section class="card">
+  <h2>النطاق المعتمد</h2>
+  <div class="grid">
+    <div class="item">المؤشر<span class="value">SPX</span></div>
+    <div class="item">العقود<span class="value">SPXW</span></div>
+    <div class="item">الاستحقاق<span class="value">0DTE</span></div>
+  </div>
+</section>
+<section class="card">
+  <h2>حالة المكونات</h2>
+  <div class="grid">
+    <div class="item">سعر المؤشر<span class="value" id="market">غير متصل</span></div>
+    <div class="item">سلسلة الخيارات<span class="value" id="chain">غير متصل</span></div>
+    <div class="item">Options Flow<span class="value" id="flow">غير متصل</span></div>
+    <div class="item">Greeks<span class="value" id="greeks">غير متصل</span></div>
+    <div class="item">Gamma<span class="value" id="gamma">غير متصل</span></div>
+  </div>
+</section>
+<section class="card">
+  <p id="message" class="warn">لا توجد أسعار مباشرة. لن يتم عرض بيانات افتراضية على أنها حقيقية.</p>
+  <p class="muted">هذه النسخة لا تحتوي على أزرار دخول أو خروج أو محاكاة صفقات.</p>
+</section>
+</main>
 <script>
-async function refresh() {
+async function refreshStatus() {
   try {
-    const r = await fetch("/status");
-    const s = await r.json();
-    document.getElementById("paused").textContent = s.trading_paused ? "موقوف" : "نشط";
-    document.getElementById("paused").className = s.trading_paused ? "bad" : "ok";
-    document.getElementById("pos").textContent = s.open_position ? "نعم" : "لا";
-    document.getElementById("last").textContent = s.last_result || "-";
-    const p = s.open_position;
-    document.getElementById("tradeBox").innerHTML = p
-      ? `دخول: ${p.entry} | حالي: ${p.current || p.entry}<br>وقف: ${p.stop} (${p.stop_type}) | ربح: ${p.pnl || 0}%`
-      : "لا توجد صفقة مفتوحة";
-    document.getElementById("log").textContent = JSON.stringify((s.closed_trades || []).slice(-6), null, 2);
-  } catch (e) {
-    document.getElementById("paused").textContent = "غير متصل";
+    const response = await fetch("/status", { cache: "no-store" });
+    if (!response.ok) throw new Error("status unavailable");
+    const data = await response.json();
+    document.getElementById("system").textContent = data.status === "not_connected" ? "يعمل — بانتظار مصدر البيانات" : data.status;
+    document.getElementById("feed").textContent = data.market_data;
+    document.getElementById("execution").textContent = data.execution_enabled ? "غير متاح" : "معطّل";
+    document.getElementById("market").textContent = data.market_data;
+    document.getElementById("chain").textContent = data.options_chain;
+    document.getElementById("flow").textContent = data.options_flow;
+    document.getElementById("greeks").textContent = data.greeks;
+    document.getElementById("gamma").textContent = data.gamma;
+    document.getElementById("message").textContent = data.message;
+  } catch (_) {
+    document.getElementById("system").textContent = "تعذر الاتصال";
+    document.getElementById("message").textContent = "تعذر قراءة حالة الخدمة. لا توجد بيانات سوق معروضة.";
   }
 }
-async function run() { await fetch("/run", {method:"POST"}); refresh(); }
-async function resume() { await fetch("/resume", {method:"POST"}); refresh(); }
-refresh();
-setInterval(refresh, 7000);
+refreshStatus();
+setInterval(refreshStatus, 15000);
 </script>
 </body>
 </html>
