@@ -1,0 +1,19 @@
+name: JONARAI SPX read-only agent catalog QA
+on:
+  push:
+    branches:
+      - agents/spx-readonly-catalog
+  pull_request:
+    branches:
+      - main
+      - safety/spx-readonly-dashboard
+jobs:
+  catalog-contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate SPX read-only agent contracts
+        run: python -m unittest discover -s tests -p 'test_spx_agent_catalog.py' -v
